@@ -5,7 +5,8 @@
 //     "852877851581612032"  // ID admin lain (opsional)
 // ];
 
-const { Client, GatewayIntentBits } = require('discord.js');
+const { Client, GatewayIntentBits, EmbedBuilder } = require('discord.js');
+const { Pagination } = require('pagination.djs')
 const fs = require('fs');
 const path = require('path');
 
@@ -86,20 +87,6 @@ function canCatchFish(fish, rodTier) {
   return fish.minRodTier <= rodTier;
 }
 
-async function handleShop(msg) {
-  const lines = [];
-  lines.push('=== Shop ===');
-  lines.push('\n-- Rods --');
-  for (const r of items.rods) {
-    lines.push(`${r.id} | ${r.name} | Tier ${r.tier} | Price: ${r.price}`);
-  }
-  lines.push('\n-- Baits --');
-  for (const b of items.baits) {
-    lines.push(`${b.id} | ${b.name} | Price: ${b.price} | Boost: +${(b.effect.rarityBoost*100).toFixed(0)}%`);
-  }
-  msg.channel.send('```\n' + lines.join('\n') + '\n```');
-}
-
 async function handleBuy(msg, args) {
   const user = getUser(msg.author.id);
   const id = args[0];
@@ -132,15 +119,6 @@ async function handleEquip(msg, args) {
   user.equippedRod = id;
   saveJson(USERS_FILE, users);
   return msg.reply(`Menggunakan ${id}.`);
-}
-
-async function handleProfile(msg) {
-  const user = getUser(msg.author.id);
-  const equippedRod = items.rods.find(r=>r.id===user.equippedRod) || items.rods[0];
-  const invRods = user.inventory.rods.map(id=>{ const r=items.rods.find(x=>x.id===id); return r? r.name:id; }).join(', ');
-  const baits = Object.entries(user.inventory.baits).map(([id,c])=>`${id} x${c}`).join(', ') || 'Kosong';
-  const text = `Profile ${msg.author.username}\nLevel: ${user.level} (XP: ${user.xp}/${xpNeeded(user.level)})\nBalance: ${user.balance}\nEquipped rod: ${equippedRod.name} (Tier ${equippedRod.tier})\nRods: ${invRods}\nBaits: ${baits}`;
-  msg.channel.send('```\n' + text + '\n```');
 }
 
 async function handleFish(msg, args) {
@@ -191,8 +169,112 @@ async function handleFish(msg, args) {
   msg.channel.send(reply);
 }
 
+async function handleProfile(msg) {
+  const user = User.get(msg.author.id);
+  const equippedRod = items.rods.find(r => r.id === user.equippedRod) || items.rods[0];
+
+  const invRods = user.inventory.rods
+    .map(id => {
+      const r = items.rods.find(x => x.id === id);
+      return r ? r.name : id;
+    })
+    .join(', ') || 'Kosong';
+
+  const baits = Object.entries(user.inventory.baits)
+    .map(([id, c]) => `${id} x${c}`)
+    .join(', ') || 'Kosong';
+
+  const embed = new EmbedBuilder()
+    .setTitle(`🎣 Profil ${msg.author.username}`)
+    .setColor('#00aaff')
+    .setDescription(
+      `**Level:** ${user.level}  
+      **XP:** ${user.xp}/${xpNeeded(user.level)}  
+      **Balance:** ${user.balance} coin  
+
+      **Equipped Rod:**  
+      ${equippedRod.name} (Tier ${equippedRod.tier})
+
+      **Rods:**  
+      ${invRods}
+
+      **Baits:**  
+      ${baits}`
+    )
+    .setTimestamp();
+
+  msg.channel.send({ embeds: [embed] });
+}
+
+async function handleShop(msg) {
+  const pagination = new Pagination(msg);
+
+  pagination.setTitle('Pagination');
+  pagination.setDescription('This is a description.');
+
+  pagination.setColor('#00ff00');
+  pagination.setFooter({text:'Pagination'});
+  pagination.setTimestamp();
+
+  let rodField = []
+  let baitField = []
+
+  for (const r of items.rods) {
+    rodField.push({
+      name: r.name,
+      value: `ID: ${r.id}\nTier: ${r.tier}\nPrice: ${r.price}`,
+      inline:false
+    });
+  }
+  
+  for (const b of items.baits) {
+    baitField.push({
+      name: b.name,
+      value: `ID: ${b.id}\nPrice: ${b.price}\nBoost: +${(b.effect.rarityBoost*100).toFixed(0)}%`,
+      inline:false
+    });
+  }
+
+    pagination.addFields({
+      name: 'Rods',
+      value: '────────────────',
+      inline: false
+    })
+
+    pagination.addFields(rodField)
+
+    pagination.addFields({
+      name: 'Baits',
+      value: '────────────────',
+      inline: false
+    })
+
+  pagination.addFields(baitField)
+
+  pagination.paginateFields(true);
+  pagination.render();
+}
+
+const handleHelp = async (msg) => {
+  const helpEmbed = new EmbedBuilder()
+    .setTitle('Command List')
+    .setColor('#00aaff')
+    .setDescription('Daftar command yang tersedia di Bot Mancing:')
+    .addFields(
+      { name: '!shop', value: 'Melihat daftar Rod dan Bait yang tersedia.', inline: false },
+      { name: '!buy `<id>` `[qty]`', value: 'Membeli item berdasarkan ID. Qty opsional.', inline: false },
+      { name: '!equip `<rod_id>`', value: 'Memakai rod tertentu.', inline: false },
+      { name: '!profile', value: 'Melihat profil kamu (Level, XP, uang, inventory).', inline: false },
+      { name: '!fish `[bait_id]`', value: 'Memancing. Gunakan bait untuk bonus rarity.', inline: false }
+    )
+    .setFooter({ text: 'Bot Mancing' })
+    .setTimestamp();
+
+  msg.channel.send({ embeds: [helpEmbed] });
+}
+
 // Boot the bot
-const token = process.env.BOT_TOKEN || 'token dsini jg';
+const token = process.env.BOT_TOKEN || 'no no no';
 if (!token || token === 'token disini ya zan') {
 }
 
@@ -212,9 +294,7 @@ client.on('messageCreate', async (msg)=>{
     else if (cmd === 'equip') await handleEquip(msg, args);
     else if (cmd === 'profile') await handleProfile(msg);
     else if (cmd === 'fish') await handleFish(msg, args);
-    else if (cmd === 'help') {
-      msg.channel.send('```Hanya ada Command Ini Y kont :!shop, !buy <id>, !equip <rod_id>, !profile, !fish [bait_id]```');
-    }
+    else if (cmd === 'help') await handleHelp(msg)
   } catch (e) {
     console.error(e);
     msg.reply('Terjadi error saat menjalankan command.');

@@ -1,0 +1,27 @@
+{
+  "name": "bot-mancing",
+  "version": "1.0.0",
+  "main": "config.js",
+  "scripts": {
+    "start": "node bot.js",
+    "dev": "nodemon bot.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BallSpins/Bot-Mancing.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/BallSpins/Bot-Mancing/issues"
+  },
+  "homepage": "https://github.com/BallSpins/Bot-Mancing#readme",
+  "description": "",
+  "dependencies": {
+    "discord.js": "^14.25.0",
+    "nodemon": "^3.1.11",
+    "pagination.djs": "^4.0.18"
+  }
+}

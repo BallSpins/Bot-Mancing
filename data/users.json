@@ -59,20 +59,36 @@
     },
     "721691115677417522": {
       "id": "721691115677417522",
-      "balance": 2390,
+      "balance": 1890,
       "xp": 5,
       "level": 0,
       "inventory": {
         "rods": [
           "rod_wood",
-          "rod_carbon"
+          "rod_carbon",
+          "rod_fiber"
         ],
         "baits": {
           "bait_glow": 2
         }
       },
-      "equippedRod": "rod_carbon",
+      "equippedRod": "rod_fiber",
       "lastFishAt": 1763560809175
     }
+  },
+  "721691115677417522": {
+    "id": "721691115677417522",
+    "balance": 100000000000,
+    "xp": 0,
+    "level": 0,
+    "inventory": {
+      "rods": [
+        "rod_wood"
+      ],
+      "baits": {},
+      "fishes": []
+    },
+    "equippedRod": "rod_wood",
+    "lastFishedAt": 0
   }
 }
