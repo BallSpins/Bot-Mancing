@@ -1,0 +1,236 @@
+{
+  "rods": {
+    "Bamboo Rod": {
+      "price": 100,
+      "sizeWeight": {
+        "tiny": 50,
+        "small": 30,
+        "medium": 15,
+        "large": 4.5,
+        "huge": 0.5
+      }
+    },
+
+    "Reinforced Bamboo Rod": {
+      "price": 5000,
+      "sizeWeight": {
+        "tiny": 20,
+        "small": 35,
+        "medium": 30,
+        "large": 12,
+        "huge": 3
+      }
+    },
+
+    "Fiberglass Rod": {
+      "price": 2000,
+      "sizeWeight": {
+        "tiny": 20,
+        "small": 40,
+        "medium": 28,
+        "large": 10,
+        "huge": 3
+      }
+    },
+    
+    "Carbon Fiber Rod": {
+      "price": 7000,
+      "sizeWeight": {
+        "tiny": 5,
+        "small": 40,
+        "medium": 30,
+        "large": 21,
+        "huge": 4
+      }
+    },
+
+    "Dark Carbon Fiber Rod": {
+      "price": 10000,
+      "sizeWeight": {
+        "tiny": 5,
+        "small": 40,
+        "medium": 30,
+        "large": 21,
+        "huge": 4
+      },
+      "baitRefundChance": 0.2
+    },
+
+    "Titanium Rod": {
+      "price": 15000,
+      "sizeWeight": {
+        "tiny": 0,
+        "small": 10,
+        "medium": 50,
+        "large": 34,
+        "huge": 6
+      }
+    }
+  },
+
+  "baits": {
+    "Worm Bait": {
+      "rarity": "uncommon",
+      "good": ["Herring"],
+      "medium": ["Kingfish", "Ingredients"]
+    },
+    "Breadcrumb Bait": {
+      "rarity": "common",
+      "good": ["Kingfish"],
+      "medium": ["Butterflyfish", "Ingredients"]
+    },
+    "Green Small Minnow": {
+      "rarity": "common",
+      "good": ["Butterflyfish"],
+      "medium": ["Goldfish", "Ingredients"]
+    },
+    "Pink Small Minnow": {
+      "rarity": "uncommon",
+      "good": ["Goldfish"],
+      "medium": ["Carp", "Ingredients"]
+    },
+    "Black Tungsten Jig": {
+      "rarity": "uncommon",
+      "good": ["Carp"],
+      "medium": ["Halibut", "Ingredients"]
+    },
+    "Red Tungsten Jig": {
+      "rarity": "uncommon",
+      "good": ["Halibut"],
+      "medium": ["Sea Angler", "Ingredients"]
+    },
+    "Golden Spoon": {
+      "rarity": "common",
+      "good": ["Sea Angler"],
+      "medium": ["Tuna", "Ingredients"]
+    },
+    "Striped Spoon": {
+      "rarity": "uncommon",
+      "good": ["Tuna"],
+      "medium": ["Herring", "Ingredients"]
+    },
+    
+    "Purple Twirltail Jig": {
+      "rarity": "uncommon",
+      "great": ["Butterflyfish"],
+      "good": ["Goldfish", "Ingredients"]
+    },
+    "Green Twirltail Jig": {
+      "rarity": "uncommon",
+      "great": ["Goldfish"],
+      "good": ["Carp", "Ingredients"]
+    },
+    "Yellow Fly": {
+      "rarity": "uncommon",
+      "great": ["Carp"],
+      "good": ["Halibut", "Ingredients"]
+    },
+    "Red Fly": {
+      "rarity": "uncommon",
+      "great": ["Halibut"],
+      "good": ["Sea Angler", "Ingredients"]
+    },
+    "Green Jerk": {
+      "rarity": "uncommon",
+      "great": ["Sea Angler"],
+      "good": ["Tuna", "Ingredients"]
+    },
+    "Red Jerk": {
+      "rarity": "uncommon",
+      "great": ["Tuna"],
+      "good": ["Butterflyfish", "Ingredients"]
+    },
+    
+    "Golden Spinner": {
+      "rarity": "rare",
+      "excellent": ["Goldfish"],
+      "great": ["Carp", "Ingredients"]
+    },
+    "Green Spinner": {
+      "rarity": "uncommon",
+      "excellent": ["Carp"],
+      "great": ["Halibut", "Ingredients"]
+    },
+    "Silver Long Minnow": {
+      "rarity": "rare",
+      "excellent": ["Halibut"],
+      "great": ["Sea Angler", "Ingredients"]
+    },
+    "Blue Long Minnow": {
+      "rarity": "rare",
+      "excellent": ["Sea Angler"],
+      "great": ["Tuna", "Ingredients"]
+    },
+    "Green Glowing Lure": {
+      "rarity": "rare",
+      "excellent": ["Tuna"],
+      "great": ["Goldfish", "Ingredients"]
+    },
+    "Radioactive Worm Bait": {
+      "rarity": "ultra rare",
+      "excellent": ["Acid Puffer"],
+      "great": ["Ingredients"]
+    },
+    
+    "Neon Spoon": {
+      "rarity": "uncommon",
+      "medium": ["All Fish"],
+      "good": ["Ingredients"]
+    },
+    "Red Glowing Lure": {
+      "rarity": "uncommon",
+      "great": ["All Fish"],
+      "great2": ["Ingredients"]
+    },
+    "Crab Bait": {
+      "rarity": "ultra rare",
+      "great": ["Crab"]
+    },
+    "Lucky Lure": {
+      "rarity": "ultra rare",
+      "awesome": ["All Fish", "Ingredients"]
+    }
+  },
+
+  "ingredients": {
+    "Lost Boot": 5,
+    "Empty Bottle": 10,
+    "Sunken Anchor": 25,
+    "Propeller": 30,
+    "Seashell": 20,
+    "Bicycle Wheel": 35,
+    "Broken Sunglasses": 40,
+    "Pink Pearl": 120,
+    "Diamond Ring": 250
+  },
+
+  "crates": {
+    "Normal Crate": {
+      "price": 100,
+      "rarityRates": {
+        "common": 0.80,
+        "uncommon": 0.15,
+        "rare": 0.10,
+        "ultra_rare": 0
+      }
+    },
+    "Lucky Crate": {
+      "price": 300,
+      "rarityRates": {
+        "common": 0.40,
+        "uncommon": 0.35,
+        "rare": 0.22,
+        "ultra_rare": 0.03
+      }
+    },
+    "Special Crate": {
+      "price": 800,
+      "rarityRates": {
+        "common": 0.30,
+        "uncommon": 0.25,
+        "rare": 0.39,
+        "ultra_rare": 0.06
+      }
+    }
+  }
+}

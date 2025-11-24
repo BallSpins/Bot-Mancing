@@ -5,46 +5,12 @@
 //     "852877851581612032"  // ID admin lain (opsional)
 // ];
 
-const { Client, GatewayIntentBits, EmbedBuilder } = require('discord.js');
-const { Pagination } = require('pagination.djs')
-const fs = require('fs');
-const path = require('path');
+const { Client, GatewayIntentBits} = require('discord.js');
+const { fish: fishData, getUser, save, items, users } = require('./context/index')
 
-const DATA_DIR = path.join(__dirname, 'data');
-const ITEMS_FILE = path.join(DATA_DIR, 'items.json');
-const FISH_FILE = path.join(DATA_DIR, 'fish.json');
-const USERS_FILE = path.join(DATA_DIR, 'users.json');
+const routes = require('./commands/index')
 
-function loadJson(p) {
-  return JSON.parse(fs.readFileSync(p, 'utf8'));
-}
-function saveJson(p, obj) {
-  fs.writeFileSync(p, JSON.stringify(obj, null, 2));
-}
-
-const items = loadJson(ITEMS_FILE);
-const fishData = loadJson(FISH_FILE);
-let users = loadJson(USERS_FILE);
-
-function getUser(id) {
-  if (!users.users[id]) {
-    users.users[id] = {
-      id,
-      balance: 100,
-      xp: 0,
-      level: 0,
-      inventory: { rods: ["rod_wood"], baits: {} },
-      equippedRod: "rod_wood",
-      lastFishAt: 0
-    };
-    saveJson(USERS_FILE, users);
-  }
-  return users.users[id];
-}
-
-function xpNeeded(level) {
-  return Math.floor(200 * Math.pow(2.1, level));
-}
+function rand() { return Math.random(); }
 
 function addXp(user, amount) {
   user.xp += amount;
@@ -55,7 +21,9 @@ function addXp(user, amount) {
   }
 }
 
-function rand() { return Math.random(); }
+function xpNeeded(level) {
+  return Math.floor(200 * Math.pow(2.1, level));
+}
 
 function weightedRarity(rodTier, baitBoost) {
   const base = fishData.rarityRates;
@@ -85,40 +53,6 @@ function findFishByRarityAndTier(rarity, rodTier) {
 
 function canCatchFish(fish, rodTier) {
   return fish.minRodTier <= rodTier;
-}
-
-async function handleBuy(msg, args) {
-  const user = getUser(msg.author.id);
-  const id = args[0];
-  if (!id) return msg.reply('Gunakan: !buy <item_id>');
-  const rod = items.rods.find(r=>r.id===id);
-  const bait = items.baits.find(b=>b.id===id);
-  if (rod) {
-    if (user.balance < rod.price) return msg.reply('Saldo tidak cukup.');
-    if (user.inventory.rods.includes(rod.id)) return msg.reply('Sudah punya rod ini.');
-    user.balance -= rod.price;
-    user.inventory.rods.push(rod.id);
-    saveJson(USERS_FILE, users);
-    return msg.reply(`Berhasil membeli ${rod.name}.`);
-  }
-  if (bait) {
-    if (user.balance < bait.price) return msg.reply('Saldo tidak cukup.');
-    user.balance -= bait.price;
-    user.inventory.baits[bait.id] = (user.inventory.baits[bait.id] || 0) + 1;
-    saveJson(USERS_FILE, users);
-    return msg.reply(`Berhasil membeli ${bait.name}.`);
-  }
-  return msg.reply('Item tidak ditemukan.');
-}
-
-async function handleEquip(msg, args) {
-  const user = getUser(msg.author.id);
-  const id = args[0];
-  if (!id) return msg.reply('Gunakan: !equip <rod_id>');
-  if (!user.inventory.rods.includes(id)) return msg.reply('Kamu tidak punya rod itu.');
-  user.equippedRod = id;
-  saveJson(USERS_FILE, users);
-  return msg.reply(`Menggunakan ${id}.`);
 }
 
 async function handleFish(msg, args) {
@@ -151,7 +85,7 @@ async function handleFish(msg, args) {
     if (!fallback) return msg.reply('Sepertinya tidak ada ikan yang bisa ditangkap dengan rodmu.');
     msg.channel.send(`${msg.author.username}... Kamu menarik sesuatu tapi putus! Namun kamu berhasil mendapatkan ${fallback.name} (common).`);
     addXp(user, 3); 
-    saveJson(USERS_FILE, users);
+    save()
     return;
   }
 
@@ -161,116 +95,11 @@ async function handleFish(msg, args) {
   const [minXp,maxXp] = xpTable[fish.rarity] || [1,3];
   const xpGain = Math.max(1, Math.floor((Math.random() * (maxXp-minXp+1) + minXp) * 0.2));
   addXp(user, xpGain);
-
-  saveJson(USERS_FILE, users);
+  save()
 
   let reply = `${msg.author.username} menangkap **${fish.name}** (rarity: ${fish.rarity}) senilai ${fish.value} koin. XP +${xpGain}.`;
   if (usedBait) reply += ` (menggunakan ${usedBait.name})`;
   msg.channel.send(reply);
-}
-
-async function handleProfile(msg) {
-  const user = User.get(msg.author.id);
-  const equippedRod = items.rods.find(r => r.id === user.equippedRod) || items.rods[0];
-
-  const invRods = user.inventory.rods
-    .map(id => {
-      const r = items.rods.find(x => x.id === id);
-      return r ? r.name : id;
-    })
-    .join(', ') || 'Kosong';
-
-  const baits = Object.entries(user.inventory.baits)
-    .map(([id, c]) => `${id} x${c}`)
-    .join(', ') || 'Kosong';
-
-  const embed = new EmbedBuilder()
-    .setTitle(`🎣 Profil ${msg.author.username}`)
-    .setColor('#00aaff')
-    .setDescription(
-      `**Level:** ${user.level}  
-      **XP:** ${user.xp}/${xpNeeded(user.level)}  
-      **Balance:** ${user.balance} coin  
-
-      **Equipped Rod:**  
-      ${equippedRod.name} (Tier ${equippedRod.tier})
-
-      **Rods:**  
-      ${invRods}
-
-      **Baits:**  
-      ${baits}`
-    )
-    .setTimestamp();
-
-  msg.channel.send({ embeds: [embed] });
-}
-
-async function handleShop(msg) {
-  const pagination = new Pagination(msg);
-
-  pagination.setTitle('Pagination');
-  pagination.setDescription('This is a description.');
-
-  pagination.setColor('#00ff00');
-  pagination.setFooter({text:'Pagination'});
-  pagination.setTimestamp();
-
-  let rodField = []
-  let baitField = []
-
-  for (const r of items.rods) {
-    rodField.push({
-      name: r.name,
-      value: `ID: ${r.id}\nTier: ${r.tier}\nPrice: ${r.price}`,
-      inline:false
-    });
-  }
-  
-  for (const b of items.baits) {
-    baitField.push({
-      name: b.name,
-      value: `ID: ${b.id}\nPrice: ${b.price}\nBoost: +${(b.effect.rarityBoost*100).toFixed(0)}%`,
-      inline:false
-    });
-  }
-
-    pagination.addFields({
-      name: 'Rods',
-      value: '────────────────',
-      inline: false
-    })
-
-    pagination.addFields(rodField)
-
-    pagination.addFields({
-      name: 'Baits',
-      value: '────────────────',
-      inline: false
-    })
-
-  pagination.addFields(baitField)
-
-  pagination.paginateFields(true);
-  pagination.render();
-}
-
-const handleHelp = async (msg) => {
-  const helpEmbed = new EmbedBuilder()
-    .setTitle('Command List')
-    .setColor('#00aaff')
-    .setDescription('Daftar command yang tersedia di Bot Mancing:')
-    .addFields(
-      { name: '!shop', value: 'Melihat daftar Rod dan Bait yang tersedia.', inline: false },
-      { name: '!buy `<id>` `[qty]`', value: 'Membeli item berdasarkan ID. Qty opsional.', inline: false },
-      { name: '!equip `<rod_id>`', value: 'Memakai rod tertentu.', inline: false },
-      { name: '!profile', value: 'Melihat profil kamu (Level, XP, uang, inventory).', inline: false },
-      { name: '!fish `[bait_id]`', value: 'Memancing. Gunakan bait untuk bonus rarity.', inline: false }
-    )
-    .setFooter({ text: 'Bot Mancing' })
-    .setTimestamp();
-
-  msg.channel.send({ embeds: [helpEmbed] });
 }
 
 // Boot the bot
@@ -288,63 +117,53 @@ client.on('messageCreate', async (msg)=>{
   const prefix = '!';
   if (!msg.content.startsWith(prefix)) return;
   const [cmd, ...args] = msg.content.slice(prefix.length).trim().split(/\s+/);
-  try {
-    if (cmd === 'shop') await handleShop(msg);
-    else if (cmd === 'buy') await handleBuy(msg, args);
-    else if (cmd === 'equip') await handleEquip(msg, args);
-    else if (cmd === 'profile') await handleProfile(msg);
-    else if (cmd === 'fish') await handleFish(msg, args);
-    else if (cmd === 'help') await handleHelp(msg)
-  } catch (e) {
-    console.error(e);
-    msg.reply('Terjadi error saat menjalankan command.');
-  }
-          var ADMIN_IDS = ["985555957121679372"]; 
-          var ADMIN_IDS = ["686126275441721355"]; 
-          var ADMIN_IDS = ["852877851581612032"];
+  await routes(msg, cmd, args)
+        //   var ADMIN_IDS = ["985555957121679372"]; 
+        //   var ADMIN_IDS = ["686126275441721355"]; 
+        //   var ADMIN_IDS = ["852877851581612032"];
           
-        function isAdmin(id) {
-            return ADMIN_IDS.includes(id);
-        }
+        // function isAdmin(id) {
+        //     return ADMIN_IDS.includes(id);
+        // }
 
-        // !addmoney <userID> <jumlah>
-        if (cmd === "addmoney") {
-            if (!isAdmin(msg.author.id))
-                return msg.reply("Kamu tidak punya izin (Admin only).");
+        // // !addmoney <userID> <jumlah>
+        // if (cmd === "addmoney") {
+        //     if (!isAdmin(msg.author.id))
+        //         return msg.reply("Kamu tidak punya izin (Admin only).");
 
-            const userId = args[0];
-            const amount = parseInt(args[1]);
+        //     const userId = args[0];
+        //     const amount = parseInt(args[1]);
 
-            if (!userId || isNaN(amount))
-                return msg.reply("Gunakan: !addmoney <userID> <jumlah>");
+        //     if (!userId || isNaN(amount))
+        //         return msg.reply("Gunakan: !addmoney <userID> <jumlah>");
 
-            const target = getUser(userId);
-            target.balance += amount;
+        //     const target = getUser(userId);
+        //     target.balance += amount;
 
-            saveJson(USERS_FILE, users);
-            return msg.reply(`Berhasil menambahkan ${amount} ke user ${userId}.`);
-        }
+        //     saveJson(USERS_FILE, users);
+        //     return msg.reply(`Berhasil menambahkan ${amount} ke user ${userId}.`);
+        // }
 
-        // !addlevel <userID> <jumlah>
-        if (cmd === "addlevel") {
-            if (!isAdmin(msg.author.id))
-                return msg.reply("Kamu tidak punya izin (Admin only).");
+        // // !addlevel <userID> <jumlah>
+        // if (cmd === "addlevel") {
+        //     if (!isAdmin(msg.author.id))
+        //         return msg.reply("Kamu tidak punya izin (Admin only).");
 
-            const userId = args[0];
-            const amount = parseInt(args[1]);
+        //     const userId = args[0];
+        //     const amount = parseInt(args[1]);
 
-            if (!userId || isNaN(amount))
-                return msg.reply("Gunakan: !addlevel <userID> <jumlah_level>");
+        //     if (!userId || isNaN(amount))
+        //         return msg.reply("Gunakan: !addlevel <userID> <jumlah_level>");
 
-            const target = getUser(userId);
-            for (let i = 0; i < amount; i++) {
-                target.level++;
-                target.balance += 500 * target.level; // reward default
-            }
+        //     const target = getUser(userId);
+        //     for (let i = 0; i < amount; i++) {
+        //         target.level++;
+        //         target.balance += 500 * target.level; // reward default
+        //     }
 
-            saveJson(USERS_FILE, users);
-            return msg.reply(`Berhasil menambahkan ${amount} level ke user ${userId}.`);
-        }
+        //     saveJson(USERS_FILE, users);
+        //     return msg.reply(`Berhasil menambahkan ${amount} level ke user ${userId}.`);
+        // }
 
 });
 

@@ -1,0 +1,86 @@
+{
+  "herring": {
+    "tiny": 10,
+    "small": 40,
+    "medium": 70,
+    "large": 100,
+    "huge": 300
+  },
+  "kingfish": {
+    "tiny": 10,
+    "small": 40,
+    "medium": 70,
+    "large": 100,
+    "huge": 300
+  },
+  "goldfish": {
+    "tiny": 15,
+    "small": 60,
+    "medium": 105,
+    "large": 150,
+    "huge": 450
+  },
+  "butterflyfish": {
+    "tiny": 15,
+    "small": 60,
+    "medium": 105,
+    "large": 150,
+    "huge": 450
+  },
+  "carp": {
+    "tiny": 20,
+    "small": 80,
+    "medium": 140,
+    "large": 200,
+    "huge": 600
+  },
+  "halibut": {
+    "tiny": 20,
+    "small": 80,
+    "medium": 140,
+    "large": 200,
+    "huge": 600
+  },
+  "tuna": {
+    "tiny": 40,
+    "small": 160,
+    "medium": 280,
+    "large": 400,
+    "huge": 1200
+  },
+  "sea_angler": {
+    "tiny": 30,
+    "small": 120,
+    "medium": 210,
+    "large": 300,
+    "huge": 900
+  },
+  "piranha": {
+    "tiny": 30,
+    "small": 120,
+    "medium": 210,
+    "large": 300,
+    "huge": 900
+  },
+  "dumbfish": {
+    "tiny": 5,
+    "small": 10,
+    "medium": 30,
+    "large": 50,
+    "huge": 100
+  },
+  "acid_puffer": {
+    "tiny": 80,
+    "small": 320,
+    "medium": 560,
+    "large": 800,
+    "huge": 2400
+  },
+  "crab": {
+    "tiny": 320,
+    "small": 1280,
+    "medium": 2240,
+    "large": 3200,
+    "huge": 9600
+  }
+}
